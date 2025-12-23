@@ -3,547 +3,1457 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Аниме Казино</title>
+    <title>Anime Casino - Telegram Mini App</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
+        :root {
+            --bg-primary: #1a1a2e;
+            --bg-secondary: #16213e;
+            --accent-pink: #ff6b9d;
+            --accent-green: #06d6a0;
+            --accent-blue: #118ab2;
+            --accent-yellow: #ffd166;
+            --accent-red: #ef476f;
+            --text-primary: #ffffff;
+            --text-secondary: #a9b7c6;
+            --card-bg: rgba(255, 255, 255, 0.08);
+            --border-radius: 16px;
+            --spacing-sm: 12px;
+            --spacing-md: 20px;
+            --spacing-lg: 30px;
+            --font-title: 2.2rem;
+            --font-subtitle: 1.4rem;
+            --font-body: 1rem;
+        }
+
+        @media (prefers-color-scheme: light) {
+            :root {
+                --bg-primary: #f8f9fa;
+                --bg-secondary: #ffffff;
+                --text-primary: #1a1a2e;
+                --text-secondary: #495057;
+                --card-bg: rgba(0, 0, 0, 0.05);
+            }
+        }
+
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Arial', sans-serif;
+            -webkit-tap-highlight-color: transparent;
         }
 
         body {
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-            color: white;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.5;
+            padding: var(--spacing-md);
             min-height: 100vh;
-            padding: 20px;
+            max-width: 100%;
             overflow-x: hidden;
         }
 
         .container {
-            max-width: 500px;
+            max-width: 600px;
             margin: 0 auto;
-            position: relative;
         }
 
         .header {
             text-align: center;
-            margin-bottom: 30px;
-            position: relative;
+            margin-bottom: var(--spacing-lg);
+            padding-top: env(safe-area-inset-top);
         }
 
-        .anime-title {
-            font-size: 2.5em;
-            background: linear-gradient(45deg, #ff6b9d, #ffd166);
+        .logo {
+            font-size: var(--font-title);
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--accent-pink), var(--accent-blue));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            text-shadow: 0 0 30px rgba(255, 107, 157, 0.3);
-            margin-bottom: 10px;
-            font-weight: bold;
+            margin-bottom: 8px;
         }
 
-        .sakura {
-            position: absolute;
-            width: 20px;
-            height: 20px;
-            background: pink;
-            border-radius: 50% 0 50% 50%;
-            transform: rotate(45deg);
-            opacity: 0.7;
-            animation: fall linear infinite;
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: var(--spacing-md);
         }
 
-        @keyframes fall {
-            to { transform: translateY(100vh) rotate(360deg); }
+        /* Кнопки навигации */
+        .nav-tabs {
+            display: flex;
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 4px;
+            margin-bottom: var(--spacing-lg);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(20px);
+        }
+
+        .nav-tab {
+            flex: 1;
+            text-align: center;
+            padding: 12px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-weight: 600;
+            border-radius: calc(var(--border-radius) - 4px);
+            transition: all 0.2s;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .nav-tab.active {
+            background: var(--accent-pink);
+            color: white;
+            box-shadow: 0 4px 12px rgba(255, 107, 157, 0.3);
+        }
+
+        /* Карточки */
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: var(--spacing-md);
+            margin-bottom: var(--spacing-md);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
         }
 
         .balance-card {
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
-            border-radius: 20px;
-            padding: 20px;
-            margin-bottom: 30px;
-            border: 2px solid #ff6b9d;
-            box-shadow: 0 0 30px rgba(255, 107, 157, 0.2);
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-green));
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .balance-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1%, transparent 1%);
+            background-size: 20px 20px;
+            transform: rotate(30deg);
+            opacity: 0.3;
         }
 
         .balance-title {
-            color: #ffd166;
-            font-size: 1.2em;
-            margin-bottom: 10px;
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-bottom: 4px;
         }
 
         .balance-amount {
-            font-size: 3em;
-            text-align: center;
-            color: #ff6b9d;
-            text-shadow: 0 0 20px rgba(255, 107, 157, 0.5);
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin-bottom: var(--spacing-sm);
         }
 
-        .game-section {
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 20px;
-            padding: 25px;
-            margin-bottom: 30px;
-            border: 2px solid #06d6a0;
+        .btn-group {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
         }
 
-        .section-title {
-            color: #06d6a0;
-            margin-bottom: 20px;
-            text-align: center;
-            font-size: 1.5em;
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: calc(var(--border-radius) - 4px);
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .btn-primary {
+            background: var(--accent-pink);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--card-bg);
+            color: var(--text-primary);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-success {
+            background: var(--accent-green);
+            color: white;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Слот-машина */
+        .slot-machine {
+            background: var(--bg-secondary);
+            border-radius: var(--border-radius);
+            padding: var(--spacing-md);
+            margin-bottom: var(--spacing-md);
         }
 
         .bet-controls {
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            margin-bottom: 25px;
-            gap: 15px;
+            justify-content: space-between;
+            margin-bottom: var(--spacing-md);
         }
 
         .bet-btn {
-            background: linear-gradient(45deg, #118ab2, #06d6a0);
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
             border: none;
+            background: var(--accent-blue);
             color: white;
-            padding: 12px 20px;
-            border-radius: 50px;
-            font-size: 1.2em;
+            font-size: 1.2rem;
             cursor: pointer;
-            transition: all 0.3s;
-            flex: 1;
-            box-shadow: 0 5px 15px rgba(6, 214, 160, 0.3);
-        }
-
-        .bet-btn:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 20px rgba(6, 214, 160, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
         .bet-amount {
-            font-size: 2em;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--accent-yellow);
             text-align: center;
-            color: #ffd166;
-            padding: 10px 30px;
-            background: rgba(255, 209, 102, 0.1);
-            border-radius: 50px;
-            border: 2px solid #ffd166;
+            flex: 1;
         }
 
-        .slot-machine {
-            background: rgba(0, 0, 0, 0.3);
-            border-radius: 15px;
-            padding: 20px;
-            margin-bottom: 25px;
-            border: 2px solid #ef476f;
-        }
-
-        .slots {
+        .slots-container {
             display: flex;
-            justify-content: space-around;
-            margin: 30px 0;
+            justify-content: center;
+            gap: 12px;
+            margin: var(--spacing-lg) 0;
         }
 
         .slot {
             width: 80px;
             height: 80px;
             background: white;
-            border-radius: 10px;
+            border-radius: 12px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 2.5em;
+            font-size: 2.5rem;
             font-weight: bold;
-            color: #1a1a2e;
-            border: 3px solid #ef476f;
-            box-shadow: inset 0 0 10px rgba(0,0,0,0.3);
+            color: var(--bg-primary);
+            border: 3px solid var(--accent-pink);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s;
+        }
+
+        .slot.spinning {
+            animation: spin 0.2s infinite linear;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
         }
 
         .play-btn {
-            background: linear-gradient(45deg, #ef476f, #ff6b9d);
-            border: none;
-            color: white;
-            padding: 20px;
-            border-radius: 50px;
-            font-size: 1.5em;
-            cursor: pointer;
             width: 100%;
-            margin-top: 20px;
-            transition: all 0.3s;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--accent-pink), var(--accent-red));
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: var(--spacing-md);
             box-shadow: 0 8px 25px rgba(239, 71, 111, 0.4);
-            font-weight: bold;
-            letter-spacing: 2px;
-        }
-
-        .play-btn:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 12px 30px rgba(239, 71, 111, 0.6);
         }
 
         .play-btn:disabled {
             opacity: 0.5;
             cursor: not-allowed;
-            transform: none;
         }
 
-        .result-message {
-            text-align: center;
-            font-size: 1.3em;
-            margin-top: 20px;
-            min-height: 30px;
-            color: #ffd166;
-            padding: 10px;
-            border-radius: 10px;
-            background: rgba(255, 209, 102, 0.1);
-        }
-
-        .win {
-            animation: winPulse 0.5s ease-in-out 3;
-            color: #06d6a0;
-        }
-
-        @keyframes winPulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.1); }
-        }
-
-        .history {
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 15px;
-            padding: 15px;
-            margin-top: 20px;
-        }
-
-        .history-title {
-            color: #118ab2;
-            margin-bottom: 10px;
-            text-align: center;
-        }
-
-        .history-items {
+        /* История транзакций */
+        .transaction-item {
             display: flex;
-            gap: 10px;
-            overflow-x: auto;
-            padding: 10px;
+            align-items: center;
+            justify-content: space-between;
+            padding: var(--spacing-sm) 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
         }
 
-        .history-item {
-            min-width: 50px;
-            height: 50px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 10px;
+        .transaction-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-weight: bold;
+            font-size: 1.2rem;
+            margin-right: 12px;
         }
 
-        .win-history { border: 2px solid #06d6a0; }
-        .lose-history { border: 2px solid #ef476f; }
-
-        .instructions {
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 15px;
-            padding: 20px;
-            margin-top: 30px;
-            border: 2px solid #ffd166;
+        .transaction-deposit .transaction-icon {
+            background: rgba(var(--accent-green-rgb), 0.2);
+            color: var(--accent-green);
         }
 
-        .instructions h3 {
-            color: #ffd166;
-            margin-bottom: 10px;
+        .transaction-withdraw .transaction-icon {
+            background: rgba(var(--accent-red-rgb), 0.2);
+            color: var(--accent-red);
         }
 
-        .instructions p {
-            color: #a9b7c6;
-            line-height: 1.5;
-            margin-bottom: 8px;
+        .transaction-win .transaction-icon {
+            background: rgba(var(--accent-yellow-rgb), 0.2);
+            color: var(--accent-yellow);
         }
 
-        /* Аниме-декорации */
-        .anime-character {
+        .transaction-bet .transaction-icon {
+            background: rgba(var(--accent-blue-rgb), 0.2);
+            color: var(--accent-blue);
+        }
+
+        .transaction-info {
+            flex: 1;
+        }
+
+        .transaction-title {
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .transaction-date {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .transaction-amount {
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        /* Модальные окна */
+        .modal-overlay {
             position: fixed;
-            bottom: 20px;
-            right: 20px;
-            width: 100px;
-            height: 150px;
-            background: linear-gradient(45deg, #ff6b9d, #ef476f);
-            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
-            opacity: 0.3;
-            z-index: -1;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: var(--spacing-md);
         }
 
-        .moon {
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--bg-secondary);
+            border-radius: var(--border-radius);
+            width: 100%;
+            max-width: 400px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: var(--spacing-lg);
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-title {
+            font-size: var(--font-subtitle);
+            margin-bottom: var(--spacing-md);
+            color: var(--accent-pink);
+        }
+
+        .input-group {
+            margin-bottom: var(--spacing-md);
+        }
+
+        .input-label {
+            display: block;
+            margin-bottom: 6px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .input {
+            width: 100%;
+            padding: 14px;
+            border-radius: calc(var(--border-radius) - 4px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: var(--card-bg);
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+
+        .input:focus {
+            outline: none;
+            border-color: var(--accent-pink);
+        }
+
+        .qr-code {
+            text-align: center;
+            margin: var(--spacing-lg) 0;
+        }
+
+        .qr-code img {
+            max-width: 200px;
+            height: auto;
+            border-radius: 8px;
+            padding: 12px;
+            background: white;
+        }
+
+        /* Уведомления */
+        .notification {
             position: fixed;
             top: 20px;
-            left: 20px;
-            width: 80px;
-            height: 80px;
-            background: radial-gradient(circle, #ffd166 30%, transparent 70%);
-            border-radius: 50%;
-            opacity: 0.2;
-            z-index: -1;
+            right: 20px;
+            background: var(--accent-green);
+            color: white;
+            padding: 12px 20px;
+            border-radius: var(--border-radius);
+            display: none;
+            align-items: center;
+            gap: 10px;
+            z-index: 1001;
+            animation: slideIn 0.3s ease;
+            max-width: 300px;
         }
 
-        @media (max-width: 500px) {
-            .container {
-                padding: 10px;
+        .notification.error {
+            background: var(--accent-red);
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* История игр */
+        .history-list {
+            margin-top: var(--spacing-md);
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .history-symbols {
+            display: flex;
+            gap: 6px;
+        }
+
+        .history-symbol {
+            width: 32px;
+            height: 32px;
+            background: var(--card-bg);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .history-win {
+            color: var(--accent-green);
+            font-weight: 600;
+        }
+
+        .history-loss {
+            color: var(--accent-red);
+            font-weight: 600;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 480px) {
+            :root {
+                --font-title: 1.8rem;
+                --font-subtitle: 1.2rem;
+                --spacing-md: 16px;
+                --spacing-lg: 24px;
             }
-            
-            .anime-title {
-                font-size: 2em;
-            }
-            
+
             .slot {
-                width: 60px;
-                height: 60px;
-                font-size: 2em;
+                width: 70px;
+                height: 70px;
+                font-size: 2rem;
             }
-            
-            .bet-amount {
-                font-size: 1.5em;
-                padding: 8px 20px;
+
+            .balance-amount {
+                font-size: 2rem;
             }
+        }
+
+        /* Секция настроек */
+        .settings-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .settings-label {
+            font-size: 1rem;
+            color: var(--text-primary);
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 26px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--card-bg);
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--accent-pink);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(24px);
+        }
+
+        /* Лоадер */
+        .loader {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
         }
     </style>
 </head>
 <body>
-    <div class="moon"></div>
-    <div class="anime-character"></div>
-    
     <div class="container">
         <div class="header">
-            <h1 class="anime-title">🌸 АНИМЕ КАЗИНО 🌸</h1>
-            <p>Испытай удачу в стиле аниме!</p>
+            <div class="logo">🌸 ANIME CASINO</div>
+            <div class="subtitle">Играй и выигрывай в стиле аниме</div>
         </div>
 
-        <div class="balance-card">
-            <div class="balance-title">Твой баланс:</div>
-            <div class="balance-amount" id="balance">1000 🪙</div>
+        <!-- Навигационные табы -->
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="switchTab('game')">🎮 Игра</button>
+            <button class="nav-tab" onclick="switchTab('wallet')">💰 Кошелек</button>
+            <button class="nav-tab" onclick="switchTab('history')">📊 История</button>
+            <button class="nav-tab" onclick="switchTab('settings')">⚙️ Настройки</button>
         </div>
 
-        <div class="game-section">
-            <h2 class="section-title">🎰 СЛОТ-МАШИНА</h2>
-            
-            <div class="bet-controls">
-                <button class="bet-btn" onclick="changeBet(-100)">-100</button>
-                <div class="bet-amount" id="currentBet">100</div>
-                <button class="bet-btn" onclick="changeBet(100)">+100</button>
-            </div>
+        <!-- Основной контент -->
+        <div id="tab-content">
+            <!-- Секция игры -->
+            <div id="tab-game" class="tab-pane active">
+                <div class="balance-card card">
+                    <div class="balance-title">Твой баланс</div>
+                    <div class="balance-amount" id="balance">0 ₽</div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="showDepositModal()">
+                            <span>💳</span> Пополнить
+                        </button>
+                        <button class="btn btn-secondary" onclick="showWithdrawModal()">
+                            <span>🏦</span> Вывести
+                        </button>
+                    </div>
+                </div>
 
-            <div class="slot-machine">
-                <div class="slots">
-                    <div class="slot" id="slot1">🍒</div>
-                    <div class="slot" id="slot2">🍋</div>
-                    <div class="slot" id="slot3">⭐</div>
+                <div class="card">
+                    <div class="bet-controls">
+                        <button class="bet-btn" onclick="changeBet(-100)">-</button>
+                        <div class="bet-amount" id="currentBet">100 ₽</div>
+                        <button class="bet-btn" onclick="changeBet(100)">+</button>
+                    </div>
+                </div>
+
+                <div class="slot-machine card">
+                    <div class="slots-container">
+                        <div class="slot" id="slot1">🍒</div>
+                        <div class="slot" id="slot2">🍋</div>
+                        <div class="slot" id="slot3">⭐</div>
+                    </div>
+                    <button class="play-btn" id="playBtn" onclick="playGame()">КРУТИТЬ!</button>
+                </div>
+
+                <div class="card">
+                    <h3 style="margin-bottom: 12px;">🎯 Правила</h3>
+                    <div style="color: var(--text-secondary); font-size: 0.9rem;">
+                        <div style="margin-bottom: 6px;">🍒🍒🍒 = x5 от ставки</div>
+                        <div style="margin-bottom: 6px;">⭐⭐⭐ = x4 от ставки</div>
+                        <div style="margin-bottom: 6px;">🎮🎮🎮 = x3 от ставки</div>
+                        <div>2 одинаковых символа = x2 от ставки</div>
+                    </div>
                 </div>
             </div>
 
-            <button class="play-btn" id="playBtn" onclick="play()">КРУТИТЬ!</button>
-            
-            <div class="result-message" id="resultMessage"></div>
+            <!-- Секция кошелька -->
+            <div id="tab-wallet" class="tab-pane" style="display: none;">
+                <div class="card">
+                    <h3 style="margin-bottom: var(--spacing-md);">💼 Мой кошелек</h3>
+                    
+                    <div style="margin-bottom: var(--spacing-lg);">
+                        <div style="color: var(--text-secondary); margin-bottom: 4px;">Доступный баланс</div>
+                        <div style="font-size: 2rem; font-weight: 700; color: var(--accent-green);" id="walletBalance">0 ₽</div>
+                    </div>
 
-            <div class="history">
-                <div class="history-title">История игр</div>
-                <div class="history-items" id="historyItems"></div>
+                    <div style="margin-bottom: var(--spacing-md);">
+                        <button class="btn btn-primary" onclick="showDepositModal()" style="margin-bottom: 8px;">
+                            <span>💳</span> Пополнить через CryptoBot
+                        </button>
+                        <button class="btn btn-secondary" onclick="showWithdrawModal()">
+                            <span>🏦</span> Вывести средства
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 style="margin-bottom: var(--spacing-md);">📊 Статистика</h3>
+                    <div id="walletStats">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                            <span style="color: var(--text-secondary);">Всего пополнено:</span>
+                            <span id="totalDeposits">0 ₽</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                            <span style="color: var(--text-secondary);">Всего выведено:</span>
+                            <span id="totalWithdrawals">0 ₽</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span style="color: var(--text-secondary);">Общий выигрыш:</span>
+                            <span id="totalWins">0 ₽</span>
+                        </div>
+                    </div>
+                </div>
             </div>
-        </div>
 
-        <div class="instructions">
-            <h3>📖 Как играть:</h3>
-            <p>1. Установи ставку с помощью кнопок +/-</p>
-            <p>2. Нажми "Крутить!" для запуска слотов</p>
-            <p>3. 3 одинаковых символа = x5 ставки</p>
-            <p>4. 2 одинаковых символа = x2 ставки</p>
-            <p>5. Удачи! 🍀</p>
+            <!-- Секция истории -->
+            <div id="tab-history" class="tab-pane" style="display: none;">
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-md);">
+                        <h3>📈 История игр</h3>
+                        <select id="historyFilter" onchange="loadGameHistory()" style="padding: 8px; border-radius: 8px; background: var(--card-bg); color: var(--text-primary); border: 1px solid rgba(255,255,255,0.1);">
+                            <option value="all">Все игры</option>
+                            <option value="win">Только выигрыши</option>
+                            <option value="loss">Только проигрыши</option>
+                        </select>
+                    </div>
+                    <div id="gameHistoryList" class="history-list">
+                        <!-- История игр будет загружена здесь -->
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 style="margin-bottom: var(--spacing-md);">💸 Транзакции</h3>
+                    <div id="transactionsList">
+                        <!-- Транзакции будут загружены здесь -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Секция настроек -->
+            <div id="tab-settings" class="tab-pane" style="display: none;">
+                <div class="card">
+                    <h3 style="margin-bottom: var(--spacing-md);">👤 Профиль</h3>
+                    <div style="margin-bottom: var(--spacing-lg);">
+                        <div style="color: var(--text-secondary); margin-bottom: 4px;">ID пользователя</div>
+                        <div style="font-family: monospace; font-size: 0.9rem;" id="userId">-</div>
+                    </div>
+
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--spacing-md);">
+                        <div>
+                            <div style="font-weight: 600; margin-bottom: 2px;">Имя пользователя</div>
+                            <div style="color: var(--text-secondary); font-size: 0.9rem;" id="username">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 style="margin-bottom: var(--spacing-md);">🎨 Настройки приложения</h3>
+                    
+                    <div class="settings-item">
+                        <div class="settings-label">Звуковые эффекты</div>
+                        <label class="switch">
+                            <input type="checkbox" id="soundToggle" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="settings-item">
+                        <div class="settings-label">Виброотклик</div>
+                        <label class="switch">
+                            <input type="checkbox" id="vibrationToggle" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="settings-item">
+                        <div class="settings-label">Темная тема</div>
+                        <label class="switch">
+                            <input type="checkbox" id="themeToggle" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 style="margin-bottom: var(--spacing-md);">🔗 Информация</h3>
+                    <div style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6;">
+                        <div style="margin-bottom: 8px;">Версия приложения: <span id="appVersion">1.0.0</span></div>
+                        <div style="margin-bottom: 8px;">Сервер: <span id="serverStatus">Подключен</span></div>
+                        <div>Telegram WebApp SDK: <span id="sdkVersion">6.7</span></div>
+                    </div>
+                </div>
+
+                <button class="btn btn-secondary" onclick="clearLocalData()" style="width: 100%; margin-top: var(--spacing-md);">
+                    <span>🗑️</span> Очистить локальные данные
+                </button>
+            </div>
         </div>
     </div>
 
+    <!-- Модальное окно пополнения -->
+    <div id="depositModal" class="modal-overlay">
+        <div class="modal">
+            <button class="modal-close" onclick="hideDepositModal()">×</button>
+            <h2 class="modal-title">💳 Пополнение баланса</h2>
+            
+            <div class="input-group">
+                <label class="input-label">Сумма пополнения (₽)</label>
+                <input type="number" id="depositAmount" class="input" placeholder="1000" min="100" max="50000" value="1000">
+                <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px;">
+                    Минимум: 100 ₽, Максимум: 50 000 ₽
+                </div>
+            </div>
+
+            <div class="qr-code">
+                <div id="depositQrCode"></div>
+                <div style="font-size: 0.9rem; color: var(--text-secondary); margin-top: 8px;">
+                    QR-код для оплаты через CryptoBot
+                </div>
+            </div>
+
+            <div style="text-align: center; margin: var(--spacing-md) 0;">
+                <button class="btn btn-primary" onclick="processDeposit()" id="depositBtn">
+                    <span>💳</span> Создать счет
+                </button>
+            </div>
+
+            <div style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: var(--spacing-md);">
+                <div style="font-size: 0.9rem; color: var(--text-secondary);">
+                    <div style="margin-bottom: 4px;">✅ Оплата через Telegram</div>
+                    <div style="margin-bottom: 4px;">✅ Мгновенное зачисление</div>
+                    <div>✅ Без комиссии</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно вывода -->
+    <div id="withdrawModal" class="modal-overlay">
+        <div class="modal">
+            <button class="modal-close" onclick="hideWithdrawModal()">×</button>
+            <h2 class="modal-title">🏦 Вывод средств</h2>
+            
+            <div class="input-group">
+                <label class="input-label">Сумма вывода (₽)</label>
+                <input type="number" id="withdrawAmount" class="input" placeholder="500" min="100" max="50000" value="500">
+                <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px;">
+                    Минимум: 100 ₽, Максимум: 50 000 ₽
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">CryptoBot кошелек</label>
+                <input type="text" id="cryptoWallet" class="input" placeholder="@username или wallet_address">
+                <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px;">
+                    Укажите ваш CryptoBot кошелек
+                </div>
+            </div>
+
+            <div style="margin: var(--spacing-lg) 0;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                    <span>Сумма к получению:</span>
+                    <span style="font-weight: 700; color: var(--accent-green);" id="receiveAmount">0 ₽</span>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span>Комиссия (1%):</span>
+                    <span style="color: var(--accent-red);" id="withdrawFee">0 ₽</span>
+                </div>
+            </div>
+
+            <div style="text-align: center;">
+                <button class="btn btn-success" onclick="processWithdrawal()" id="withdrawBtn">
+                    <span>🏦</span> Вывести средства
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Уведомление -->
+    <div id="notification" class="notification">
+        <span id="notificationMessage"></span>
+    </div>
+
     <script>
-        // Инициализация Telegram Web App
-        let tg = window.Telegram.WebApp;
-        tg.expand();
-        tg.ready();
+        // Конфигурация
+        const CONFIG = {
+            BACKEND_URL: 'https://your-backend-server.vercel.app', // Замените на ваш бэкенд
+            MIN_BET: 50,
+            MAX_BET: 5000,
+            MIN_DEPOSIT: 100,
+            MAX_DEPOSIT: 50000,
+            MIN_WITHDRAWAL: 100,
+            MAX_WITHDRAWAL: 50000,
+            WITHDRAWAL_FEE: 0.01 // 1%
+        };
 
-        // Игровые переменные
-        let balance = 1000;
-        let currentBet = 100;
-        let isSpinning = false;
-        let gameHistory = [];
+        // Игровые символы и их множители
+        const SYMBOLS = ['🍒', '🍋', '⭐', '🎮', '🌸', '🍀'];
+        const MULTIPLIERS = {
+            '🍒🍒🍒': 5,
+            '⭐⭐⭐': 4,
+            '🎮🎮🎮': 3,
+            '🌸🌸🌸': 2,
+            '🍀🍀🍀': 2
+        };
 
-        // Символы для слотов
-        const symbols = ['🍒', '🍋', '⭐', '🎮', '🌸', '🍀', '🎯', '💎'];
+        // Глобальные переменные
+        let tg = null;
+        let userData = null;
+        let gameState = {
+            balance: 0,
+            currentBet: 100,
+            isSpinning: false,
+            soundEnabled: true,
+            vibrationEnabled: true,
+            darkTheme: true
+        };
 
-        // Элементы DOM
-        const balanceEl = document.getElementById('balance');
-        const currentBetEl = document.getElementById('currentBet');
-        const slot1 = document.getElementById('slot1');
-        const slot2 = document.getElementById('slot2');
-        const slot3 = document.getElementById('slot3');
-        const playBtn = document.getElementById('playBtn');
-        const resultMessage = document.getElementById('resultMessage');
-        const historyItems = document.getElementById('historyItems');
-
-        // Создание сакуры
-        function createSakura() {
-            const sakura = document.createElement('div');
-            sakura.className = 'sakura';
-            sakura.style.left = Math.random() * 100 + 'vw';
-            sakura.style.animationDuration = (Math.random() * 3 + 2) + 's';
-            sakura.style.opacity = Math.random() * 0.5 + 0.3;
-            document.body.appendChild(sakura);
+        // Инициализация при загрузке
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Инициализация Telegram WebApp
+            tg = window.Telegram.WebApp;
+            tg.ready();
+            tg.expand();
             
-            setTimeout(() => {
-                sakura.remove();
-            }, 5000);
-        }
-
-        // Создаем сакуру каждые 300мс
-        setInterval(createSakura, 300);
-
-        // Изменение ставки
-        function changeBet(amount) {
-            if (isSpinning) return;
+            // Получение данных пользователя
+            userData = tg.initDataUnsafe?.user || {
+                id: Date.now(),
+                first_name: 'Гость',
+                username: 'guest'
+            };
             
-            const newBet = currentBet + amount;
-            if (newBet >= 50 && newBet <= balance) {
-                currentBet = newBet;
-                currentBetEl.textContent = currentBet;
+            // Обновление информации о пользователе
+            document.getElementById('userId').textContent = userData.id;
+            document.getElementById('username').textContent = userData.username || userData.first_name;
+            
+            // Загрузка сохраненных настроек
+            loadSettings();
+            
+            // Загрузка данных пользователя с сервера
+            await loadUserData();
+            
+            // Обновление отображения баланса
+            updateBalanceDisplay();
+            
+            // Инициализация слушателей событий
+            initEventListeners();
+            
+            // Показать приветственное сообщение
+            showNotification('Добро пожаловать в Anime Casino! 🎮', 'success');
+        });
+
+        // Функции для работы с сервером
+        async function loadUserData() {
+            try {
+                const response = await fetch(`${CONFIG.BACKEND_URL}/api/user/${userData.id}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    gameState.balance = data.balance;
+                    
+                    // Обновление статистики в кошельке
+                    document.getElementById('totalDeposits').textContent = data.totalDeposits + ' ₽';
+                    document.getElementById('totalWithdrawals').textContent = data.totalWithdrawals + ' ₽';
+                    document.getElementById('totalWins').textContent = data.totalWins + ' ₽';
+                    
+                    // Загрузка истории
+                    loadGameHistory();
+                    loadTransactions();
+                }
+            } catch (error) {
+                console.error('Ошибка загрузки данных:', error);
+                // Используем локальные данные при ошибке
+                gameState.balance = parseInt(localStorage.getItem('balance')) || 1000;
             }
         }
 
-        // Игра
-        function play() {
-            if (isSpinning || currentBet > balance || currentBet < 50) {
-                resultMessage.textContent = "Невозможно сделать ставку!";
-                resultMessage.style.color = "#ef476f";
+        async function saveGameResult(result) {
+            try {
+                const response = await fetch(`${CONFIG.BACKEND_URL}/api/game/play`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        userId: userData.id,
+                        bet: gameState.currentBet,
+                        result: result
+                    })
+                });
+                
+                return await response.json();
+            } catch (error) {
+                console.error('Ошибка сохранения результата:', error);
+            }
+        }
+
+        // Игровые функции
+        function changeBet(amount) {
+            if (gameState.isSpinning) return;
+            
+            const newBet = gameState.currentBet + amount;
+            if (newBet >= CONFIG.MIN_BET && newBet <= CONFIG.MAX_BET && newBet <= gameState.balance) {
+                gameState.currentBet = newBet;
+                document.getElementById('currentBet').textContent = newBet + ' ₽';
+            }
+        }
+
+        async function playGame() {
+            if (gameState.isSpinning || gameState.currentBet > gameState.balance) {
+                showNotification('Недостаточно средств!', 'error');
                 return;
             }
 
-            isSpinning = true;
+            gameState.isSpinning = true;
+            const playBtn = document.getElementById('playBtn');
             playBtn.disabled = true;
-            resultMessage.textContent = "";
+            playBtn.textContent = 'КРУТИТСЯ...';
+
+            // Спин анимация
+            const slots = ['slot1', 'slot2', 'slot3'];
+            let spinCount = 0;
+            const totalSpins = 20;
             
-            // Вычитаем ставку
-            balance -= currentBet;
-            balanceEl.textContent = balance + " 🪙";
-            
-            let spins = 0;
-            const maxSpins = 20;
-            
-            // Анимация вращения
             const spinInterval = setInterval(() => {
-                slot1.textContent = symbols[Math.floor(Math.random() * symbols.length)];
-                slot2.textContent = symbols[Math.floor(Math.random() * symbols.length)];
-                slot3.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                slots.forEach(slotId => {
+                    const randomSymbol = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
+                    document.getElementById(slotId).textContent = randomSymbol;
+                });
                 
-                spins++;
-                if (spins >= maxSpins) {
+                spinCount++;
+                if (spinCount >= totalSpins) {
                     clearInterval(spinInterval);
                     finishGame();
                 }
             }, 100);
+
+            // Вибрация если включена
+            if (gameState.vibrationEnabled && navigator.vibrate) {
+                navigator.vibrate(100);
+            }
         }
 
-        // Завершение игры
         function finishGame() {
-            const results = [
-                symbols[Math.floor(Math.random() * symbols.length)],
-                symbols[Math.floor(Math.random() * symbols.length)],
-                symbols[Math.floor(Math.random() * symbols.length)]
+            const slots = [
+                document.getElementById('slot1').textContent,
+                document.getElementById('slot2').textContent,
+                document.getElementById('slot3').textContent
             ];
 
-            slot1.textContent = results[0];
-            slot2.textContent = results[1];
-            slot3.textContent = results[2];
-
-            // Проверка выигрыша
+            // Проверка выигрышной комбинации
             let winMultiplier = 0;
-            let message = "";
-            let isWin = false;
-
-            if (results[0] === results[1] && results[1] === results[2]) {
-                // 3 одинаковых символа
-                winMultiplier = 5;
-                message = `ДЖЕКПОТ! x${winMultiplier}`;
-                isWin = true;
-            } else if (results[0] === results[1] || results[1] === results[2] || results[0] === results[2]) {
-                // 2 одинаковых символа
+            let winMessage = '';
+            
+            if (slots[0] === slots[1] && slots[1] === slots[2]) {
+                const combo = slots[0] + slots[1] + slots[2];
+                winMultiplier = MULTIPLIERS[combo] || 2;
+                winMessage = `ДЖЕКПОТ! x${winMultiplier}`;
+            } else if (slots[0] === slots[1] || slots[1] === slots[2] || slots[0] === slots[2]) {
                 winMultiplier = 2;
-                message = `Выигрыш! x${winMultiplier}`;
-                isWin = true;
-            } else {
-                message = "Повезет в следующий раз!";
-                isWin = false;
+                winMessage = `Выигрыш! x${winMultiplier}`;
             }
 
-            // Начисление выигрыша
-            if (isWin) {
-                const winAmount = currentBet * winMultiplier;
-                balance += winAmount;
-                message += ` +${winAmount}🪙`;
-                resultMessage.className = "result-message win";
-                
-                // Вибрация (если доступна)
-                if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+            // Расчет результата
+            const winAmount = winMultiplier > 0 ? gameState.currentBet * winMultiplier : 0;
+            const result = {
+                slots: slots,
+                winMultiplier: winMultiplier,
+                winAmount: winAmount,
+                isWin: winMultiplier > 0,
+                bet: gameState.currentBet
+            };
+
+            // Обновление баланса
+            if (winMultiplier > 0) {
+                gameState.balance += winAmount;
+                showNotification(`${winMessage} +${winAmount} ₽`, 'success');
             } else {
-                resultMessage.className = "result-message";
+                gameState.balance -= gameState.currentBet;
+                showNotification('Повезет в следующий раз!', 'error');
             }
 
-            balanceEl.textContent = balance + " 🪙";
-            resultMessage.textContent = message;
-
-            // Добавляем в историю
-            addToHistory(results, isWin);
-
-            isSpinning = false;
+            // Сохранение результата на сервере
+            saveGameResult(result);
+            
+            // Обновление отображения
+            updateBalanceDisplay();
+            
+            // Добавление в историю
+            addToGameHistory(result);
+            
+            // Сброс состояния игры
+            gameState.isSpinning = false;
+            const playBtn = document.getElementById('playBtn');
             playBtn.disabled = false;
+            playBtn.textContent = 'КРУТИТЬ!';
         }
 
-        // Добавление в историю
-        function addToHistory(results, isWin) {
-            const historyItem = document.createElement('div');
-            historyItem.className = `history-item ${isWin ? 'win-history' : 'lose-history'}`;
-            historyItem.textContent = results.join('');
+        // Функции для работы с платежами
+        async function processDeposit() {
+            const amount = parseInt(document.getElementById('depositAmount').value);
             
-            historyItems.insertBefore(historyItem, historyItems.firstChild);
+            if (amount < CONFIG.MIN_DEPOSIT || amount > CONFIG.MAX_DEPOSIT) {
+                showNotification(`Сумма должна быть от ${CONFIG.MIN_DEPOSIT} до ${CONFIG.MAX_DEPOSIT} ₽`, 'error');
+                return;
+            }
+
+            const depositBtn = document.getElementById('depositBtn');
+            depositBtn.innerHTML = '<div class="loader"></div>';
+            depositBtn.disabled = true;
+
+            try {
+                const response = await fetch(`${CONFIG.BACKEND_URL}/api/deposit/create`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        userId: userData.id,
+                        amount: amount,
+                        username: userData.username
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Показ QR кода
+                    document.getElementById('depositQrCode').innerHTML = `
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(data.paymentUrl)}" alt="QR Code">
+                    `;
+                    
+                    // Открытие ссылки в Telegram
+                    tg.openInvoice(data.paymentUrl);
+                    
+                    showNotification('Счет создан! Проверьте оплату в Telegram', 'success');
+                } else {
+                    showNotification('Ошибка создания счета', 'error');
+                }
+            } catch (error) {
+                console.error('Ошибка при создании депозита:', error);
+                showNotification('Ошибка соединения с сервером', 'error');
+            }
+
+            depositBtn.innerHTML = '<span>💳</span> Создать счет';
+            depositBtn.disabled = false;
+        }
+
+        async function processWithdrawal() {
+            const amount = parseInt(document.getElementById('withdrawAmount').value);
+            const wallet = document.getElementById('cryptoWallet').value.trim();
             
-            // Храним только последние 10 игр
-            gameHistory.unshift({ results, isWin, timestamp: Date.now() });
-            if (gameHistory.length > 10) {
-                gameHistory.pop();
+            if (!wallet) {
+                showNotification('Введите адрес кошелька', 'error');
+                return;
             }
             
-            // Удаляем старые элементы
-            if (historyItems.children.length > 10) {
-                historyItems.removeChild(historyItems.lastChild);
+            if (amount < CONFIG.MIN_WITHDRAWAL || amount > CONFIG.MAX_WITHDRAWAL) {
+                showNotification(`Сумма должна быть от ${CONFIG.MIN_WITHDRAWAL} до ${CONFIG.MAX_WITHDRAWAL} ₽`, 'error');
+                return;
+            }
+            
+            if (amount > gameState.balance) {
+                showNotification('Недостаточно средств', 'error');
+                return;
+            }
+
+            const withdrawBtn = document.getElementById('withdrawBtn');
+            withdrawBtn.innerHTML = '<div class="loader"></div>';
+            withdrawBtn.disabled = true;
+
+            try {
+                const response = await fetch(`${CONFIG.BACKEND_URL}/api/withdraw/request`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        userId: userData.id,
+                        amount: amount,
+                        wallet: wallet
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Обновление баланса
+                    gameState.balance -= amount;
+                    updateBalanceDisplay();
+                    
+                    showNotification('Заявка на вывод отправлена!', 'success');
+                    hideWithdrawModal();
+                } else {
+                    showNotification(data.error || 'Ошибка вывода', 'error');
+                }
+            } catch (error) {
+                console.error('Ошибка при выводе средств:', error);
+                showNotification('Ошибка соединения с сервером', 'error');
+            }
+
+            withdrawBtn.innerHTML = '<span>🏦</span> Вывести средства';
+            withdrawBtn.disabled = false;
+        }
+
+        // Вспомогательные функции
+        function switchTab(tabName) {
+            // Скрыть все вкладки
+            document.querySelectorAll('.tab-pane').forEach(tab => {
+                tab.style.display = 'none';
+            });
+            
+            // Убрать активный класс со всех кнопок
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Показать выбранную вкладку
+            document.getElementById(`tab-${tabName}`).style.display = 'block';
+            
+            // Активировать соответствующую кнопку
+            document.querySelector(`.nav-tab[onclick*="${tabName}"]`).classList.add('active');
+            
+            // Загрузить данные для вкладки если необходимо
+            if (tabName === 'history') {
+                loadGameHistory();
+                loadTransactions();
             }
         }
 
-        // Авто-обновление баланса каждые 5 минут (демо-функция)
-        setInterval(() => {
-            if (balance < 100) {
-                balance += 500;
-                balanceEl.textContent = balance + " 🪙";
-                resultMessage.textContent = "Бонус: +500 🪙 за активность!";
-                resultMessage.className = "result-message win";
-                setTimeout(() => {
-                    resultMessage.textContent = "";
-                }, 3000);
-            }
-        }, 300000); // 5 минут
-
-        // Инициализация истории
-        for (let i = 0; i < 5; i++) {
-            const mockResults = [
-                symbols[Math.floor(Math.random() * 3)],
-                symbols[Math.floor(Math.random() * 3)],
-                symbols[Math.floor(Math.random() * 3)]
-            ];
-            addToHistory(mockResults, Math.random() > 0.5);
+        function showDepositModal() {
+            document.getElementById('depositModal').classList.add('active');
         }
+
+        function hideDepositModal() {
+            document.getElementById('depositModal').classList.remove('active');
+        }
+
+        function showWithdrawModal() {
+            const amountInput = document.getElementById('withdrawAmount');
+            const feeElement = document.getElementById('withdrawFee');
+            const receiveElement = document.getElementById('receiveAmount');
+            
+            // Расчет комиссии
+            const amount = parseInt(amountInput.value) || 0;
+            const fee = Math.floor(amount * CONFIG.WITHDRAWAL_FEE);
+            const receive = amount - fee;
+            
+            feeElement.textContent = fee + ' ₽';
+            receiveElement.textContent = receive + ' ₽';
+            
+            document.getElementById('withdrawModal').classList.add('active');
+        }
+
+        function hideWithdrawModal() {
+            document.getElementById('withdrawModal').classList.remove('active');
+        }
+
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            const messageElement = document.getElementById('notificationMessage');
+            
+            messageElement.textContent = message;
+            notification.style.display = 'flex';
+            
+            if (type === 'error') {
+                notification.classList.add('error');
+            } else {
+                notification.classList.remove('error');
+            }
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+
+        function updateBalanceDisplay() {
+            const formattedBalance = gameState.balance.toLocaleString('ru-RU');
+            document.getElementById('balance').textContent = formattedBalance + ' ₽';
+            document.getElementById('walletBalance').textContent = formattedBalance + ' ₽';
+            
+            // Сохранение в localStorage
+            localStorage.setItem('balance', gameState.balance);
+        }
+
+        async function loadGameHistory() {
+            try {
+                const filter = document.getElementById('historyFilter').value;
+                const response = await fetch(`${CONFIG.BACKEND_URL}/api/game/history/${userData.id}?filter=${filter}`);
+                const data = await response.json();
+                
+                const historyList = document.getElementById('gameHistoryList');
+                historyList.innerHTML = '';
+                
+                if (data.success && data.history.length > 0) {
+                    data.history.forEach(game => {
+                        const historyItem = document.createElement('div');
+                        historyItem.className = 'history-item';
+                        
+                        const date = new Date(game.timestamp).toLocaleString('ru-RU');
+                        const resultClass = game.isWin ? 'history-win' : 'history-loss';
+                        const resultText = game.isWin ? `+${game.winAmount} ₽` : `-${game.bet} ₽`;
+                        
+                        historyItem.innerHTML = `
+                            <div>
+                                <div class="history-symbols">
+                                    <div class="history-symbol">${game.slots[0]}</div>
+                                    <div class="history-symbol">${game.slots[1]}</div>
+                                    <div class="history-symbol">${game.slots[2]}</div>
+                                </div>
+                                <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px;">${date}</div>
+                            </div>
+                            <div class="${resultClass}">${resultText}</div>
+                        `;
+                        
+                        historyList.appendChild(historyItem);
+                    });
+                } else {
+                    historyList.innerHTML = '<div style="text-align: center; color: var(--text-secondary); padding: 20px;">История игр пуста</div>';
+                }
+            } catch (error) {
+                console.error('Ошибка загрузки истории:', error);
+            }
+        }
+
+        async function loadTransactions() {
+            try {
+                const response = await fetch(`${CONFIG.BACKEND_URL}/api/transactions/${userData.id}`);
+                const data = await response.json();
+                
+                const transactionsList = document.getElementById('transactionsList');
+                transactionsList.innerHTML = '';
+                
+                if (data.success && data.transactions.length > 0) {
+                    data.transactions.forEach(transaction => {
+                        const transactionItem = document.createElement('div');
+                        transactionItem.className = `transaction-item transaction-${transaction.type}`;
+                        
+                        const icons = {
+                            'deposit': '💳',
+                            'withdraw': '🏦',
+                            'win': '🎰',
+                            'bet': '🎮'
+                        };
+                        
+                        const titles = {
+                            'deposit': 'Пополнение',
+                            'withdraw': 'Вывод средств',
+                            'win': 'Выигрыш',
+                            'bet': 'Ставка в игре'
+                        };
+                        
+                        const date = new Date(transaction.timestamp).toLocaleString('ru-RU');
+                        
+                        transactionItem.innerHTML = `
+                            <div class="transaction-icon">${icons[transaction.type]}</div>
+                            <div class="transaction-info">
+                                <div class="transaction-title">${titles[transaction.type]}</div>
+                                <div class="transaction-date">${date}</div>
+                            </div>
+                            <div class="transaction-amount" style="color: ${transaction.amount > 0 ? 'var(--accent-green)' : 'var(--accent-red)'}">
+                                ${transaction.amount > 0 ? '+' : ''}${transaction.amount} ₽
+                            </div>
+                        `;
+                        
+                        transactionsList.appendChild(transactionItem);
+                    });
+                } else {
+                    transactionsList.innerHTML = '<div style="text-align: center; color: var(--text-secondary); padding: 20px;">Транзакций пока нет</div>';
+                }
+            } catch (error) {
+                console.error('Ошибка загрузки транзакций:', error);
+            }
+        }
+
+        function addToGameHistory(result) {
+            const historyList = document.getElementById('gameHistoryList');
+            
+            if (historyList.children.length > 0) {
+                const historyItem = document.createElement('div');
+                historyItem.className = 'history-item';
+                
+                const date = new Date().toLocaleString('ru-RU');
+                const resultClass = result.isWin ? 'history-win' : 'history-loss';
+                const resultText = result.isWin ? `+${result.winAmount} ₽` : `-${result.bet} ₽`;
+                
+                historyItem.innerHTML = `
+                    <div>
+                        <div class="history-symbols">
+                            <div class="history-symbol">${result.slots[0]}</div>
+                            <div class="history-symbol">${result.slots[1]}</div>
+                            <div class="history-symbol">${result.slots[2]}</div>
+                        </div>
+                        <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px;">${date}</div>
+                    </div>
+                    <div class="${resultClass}">${resultText}</div>
+                `;
+                
+                historyList.insertBefore(historyItem, historyList.firstChild);
+            }
+        }
+
+        function loadSettings() {
+            const savedSettings = JSON.parse(localStorage.getItem('appSettings')) || {};
+            
+            gameState.soundEnabled = savedSettings.soundEnabled !== undefined ? savedSettings.soundEnabled : true;
+            gameState.vibrationEnabled = savedSettings.vibrationEnabled !== undefined ? savedSettings.vibrationEnabled : true;
+            gameState.darkTheme = savedSettings.darkTheme !== undefined ? savedSettings.darkTheme : true;
+            
+            document.getElementById('soundToggle').checked = gameState.soundEnabled;
+            document.getElementById('vibrationToggle').checked = gameState.vibrationEnabled;
+            document.getElementById('themeToggle').checked = gameState.darkTheme;
+        }
+
+        function saveSettings() {
+            const settings = {
+                soundEnabled: gameState.soundEnabled,
+                vibrationEnabled: gameState.vibrationEnabled,
+                darkTheme: gameState.darkTheme
+            };
+            
+            localStorage.setItem('appSettings', JSON.stringify(settings));
+        }
+
+        function initEventListeners() {
+            // Слушатели для настроек
+            document.getElementById('soundToggle').addEventListener('change', function() {
+                gameState.soundEnabled = this.checked;
+                saveSettings();
+            });
+            
+            document.getElementById('vibrationToggle').addEventListener('change', function() {
+                gameState.vibrationEnabled = this.checked;
+                saveSettings();
+            });
+            
+            document.getElementById('themeToggle').addEventListener('change', function() {
+                gameState.darkTheme = this.checked;
+                saveSettings();
+                // Здесь можно добавить логику переключения темы
+            });
+            
+            // Слушатели для расчета вывода
+            document.getElementById('withdrawAmount').addEventListener('input', function() {
+                const amount = parseInt(this.value) || 0;
+                const fee = Math.floor(amount * CONFIG.WITHDRAWAL_FEE);
+                const receive = amount - fee;
+                
+                document.getElementById('withdrawFee').textContent = fee + ' ₽';
+                document.getElementById('receiveAmount').textContent = receive + ' ₽';
+            });
+        }
+
+        function clearLocalData() {
+            if (confirm('Вы уверены? Это очистит все локальные данные.')) {
+                localStorage.clear();
+                gameState.balance = 1000;
+                gameState.currentBet = 100;
+                updateBalanceDisplay();
+                showNotification('Локальные данные очищены', 'success');
+            }
+        }
+
+        // Экспорт функций в глобальную область видимости
+        window.changeBet = changeBet;
+        window.playGame = playGame;
+        window.switchTab = switchTab;
+        window.showDepositModal = showDepositModal;
+        window.hideDepositModal = hideDepositModal;
+        window.showWithdrawModal = showWithdrawModal;
+        window.hideWithdrawModal = hideWithdrawModal;
+        window.processDeposit = processDeposit;
+        window.processWithdrawal = processWithdrawal;
+        window.clearLocalData = clearLocalData;
+        window.loadGameHistory = loadGameHistory;
+        window.loadTransactions = loadTransactions;
     </script>
 </body>
 </html>
